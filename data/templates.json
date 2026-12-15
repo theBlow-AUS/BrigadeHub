@@ -1,0 +1,35 @@
+[
+{"id":"brigade-cat1-tanker","name":"Cat 1 tanker (brigade page-by-page)","style":"brigade","frequency":"each check",
+ "signoffs":[{"role":"checker","per":"section"},{"role":"oic","per":"section"}],
+ "escalation":{"onDefect":["oic","equipment-officer"]},
+ "sections":[
+  {"title":"Driver's position","items":["1 x Set of ignition keys","1 x Fuel card","1 x Logbook and pen (up to date)",{"label":"Diesel fuel level","type":"level","threshold":"full"},"Seat belt (in working order)","Horn","Brake lights","Reverse lights and buzzer",{"label":"Windscreen wipers and washers","type":"test"}]},
+  {"title":"Pump","items":[{"label":"Pump oil level","type":"level","threshold":"full"},"6 x Fuses",{"label":"Pump hours","type":"reading","unit":"h"},{"label":"Start and run pump","type":"test"},{"label":"Test primer","type":"test"},"2 x Storz key"]},
+  {"title":"Locker 7 tool box","note":"Only chainsaw operators start and run the chainsaws.","items":[{"label":"Large chainsaw (fuel, oil, test)","type":"test","roleOnly":"chainsaw-operator"},{"label":"Small chainsaw (fuel, oil, test)","type":"test","roleOnly":"chainsaw-operator"},"1 x Bush saw and cover","1 x Chainsaw tool kit"]},
+  {"title":"Tanker protection","items":[{"label":"Start and run pump","type":"test"},{"label":"Test tanker protection (all sprays)","type":"test"},{"label":"Test tyre spray","type":"test"},{"label":"Test grass sprays, left and right","type":"test"}]}
+ ]},
+{"id":"district-hq-appliance","name":"District appliance (gate questions, E.O. and Duty DC)","style":"district","frequency":"each check",
+ "signoffs":[{"role":"checker"},{"role":"equipment-officer"},{"role":"duty-dc"}],
+ "gate":[
+  {"id":"missing","q":"Is any equipment missing?","onYes":{"requireComment":true,"notify":["duty-dc"]}},
+  {"id":"replaced","q":"Have you replaced any missing or broken equipment?","onYes":{"requireComment":true,"notify":["duty-dc"]}},
+  {"id":"broken","q":"Is any equipment broken or unserviceable?","onYes":{"requireComment":true,"notify":["duty-dc"]}},
+  {"id":"repairs","q":"Have you completed any minor repairs?","onYes":{"requireComment":true,"notify":["duty-dc"]}}],
+ "escalation":{"onDefect":["equipment-officer","duty-dc"]},
+ "sections":[
+  {"group":"Truck","title":"Clean","items":["Washed","Tyres blacked","Polished","Interior cleaned"]},
+  {"group":"Truck","title":"Maintenance","items":["Radiator coolant level (between marks)","Battery terminals clean","Windscreen washer water (full)",{"label":"Tyre pressure, front (cold)","type":"reading","unit":"psi","target":120,"count":2},{"label":"Tyre pressure, rear (cold)","type":"reading","unit":"psi","target":120,"count":4}]},
+  {"group":"Cabin","title":"Vehicle and trail keys","items":["Ignition key","Locker key","Fuel card"]},
+  {"group":"Cabin","title":"Driver's seat","items":["Horn",{"label":"Test external speaker","type":"test"},"Mirrors and brackets (good condition)"]},
+  {"group":"Driver side","title":"Locker","items":["Wheel chocks","Jumper leads",{"label":"First aid kit x 2 (check expiry date)","type":"expiry"},"Defibrillator","5L drinking water (changed)",{"label":"Torch x 4","count":4}]}
+ ]},
+{"id":"district-flyer-weekly","name":"District flyer, weekly with handover","style":"district","frequency":"weekly","handover":true,
+ "signoffs":[{"role":"incoming-operator"}],
+ "escalation":{"onDefect":["equipment-officer","duty-dc"]},
+ "sections":[
+  {"group":"Inside cabin","title":"Driver's position","items":["Vehicle log book and pen (filled in)",{"label":"Diesel fuel level (no less than half full)","type":"level","threshold":"1/2"},"Headlight low beam","Headlight high beam","Hazard lights","Brake lights",{"label":"Siren, yelp and wail (not before 10am)","type":"test"},{"label":"Water tank level (must be full)","type":"level","threshold":"full"},{"label":"Test tyre pressures","type":"reading","unit":"kPa","target":700},{"label":"Engine hours","type":"reading","unit":"h"}]},
+  {"group":"Inside cabin","title":"OIC position","items":["UBD map book (undamaged)","PMR/GRN portable","PMR/GRN portable spare battery","Dangerous goods guide","Incident controller's vest"]},
+  {"group":"Passenger side front locker","title":"Top shelf","items":["1 x Large tarp","1 x Small tarp","1 x Mop bucket","6 x Wet weather gear"]},
+  {"group":"Passenger side front locker","title":"Lower shelf","items":["2 x Crow bars","1 x Large bolt cutters","1 x Fire axe"]}
+ ]}
+]
