@@ -42,3 +42,13 @@ Built from two real styles: brigade page-by-page checklists signed per section b
 5. Asset scanning with BA cylinder preset
 6. Crew assignment and onboarding workflows
 7. Self-host server option
+
+## Checklist builder and runner (step 1b)
+Admins build checklists in the app: appliance > pages > sections (custom headers such as "Locker 1") > items.
+- Item types: tick box, quantity (expected and in place), level, reading, expiry date, test, text. Items can be critical or optional.
+- Paste a list (one item per line, `4 x 70mm hose` becomes a quantity of 4) to build a section quickly. Sections can be copied, reordered and deleted.
+- Each completed check stores a snapshot of the checklist it used, so later edits never change past records.
+- Anything not OK (not confirmed, short quantity, expired or unrecorded expiry, a Yes to a completion question) becomes a defect for the roles set on the checklist. Defects move open > acknowledged > resolved, with an Email button that opens a pre-filled message to those roles.
+- Export and Import move checklists between browsers or brigades. In demo mode data lives in the browser, so export before clearing it.
+- The same engine is intended for assets, onboarding checklists and custom registers.
+Real push and email notifications arrive with the backend step.

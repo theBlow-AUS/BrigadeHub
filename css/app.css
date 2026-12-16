@@ -23,3 +23,7 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px;color:var(--mut)}
 .sec h3{margin:14px 0 4px;border-bottom:2px solid var(--gold)}.sec ul{margin:4px 0;padding-left:20px}
 a.back{display:inline-block;margin-bottom:8px;color:var(--mut)}
+.run ul{list-style:none;padding:0;margin:4px 0}.run li{padding:9px 0;border-bottom:1px solid var(--line)}.run li>div{margin-top:4px}
+.run details{margin-top:3px}.run summary{cursor:pointer;font-size:13px}
+.card .row{align-items:center}.card .card{background:var(--bg)}
+.bad{border-left:4px solid var(--red)}
