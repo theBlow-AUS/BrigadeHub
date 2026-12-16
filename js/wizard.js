@@ -11,12 +11,12 @@ export function runWizard(el,ctx,done){
  {t:'Your brigade',body:()=>`<label>Brigade name</label><input name="name" required value="${esc(st.name)}">
   <div class="row"><div><label>Short code</label><input name="code" value="${esc(st.code)}" placeholder="e.g. INGL"></div><div><label>State or territory</label><select name="state">${STATES.map(s=>`<option${s===st.state?' selected':''}>${s}</option>`).join('')}</select></div></div>
   <div class="row"><div><label>Member ID label</label><input name="idLabel" value="${esc(st.idLabel)}"></div><div><label>Time zone</label><input name="tz" value="${esc(st.tz)}"></div></div>
-  <label>Logo (optional, under 150 KB)</label><input type="file" name="logo" accept="image/*">
+  <label>Logo (optional, under 100 KB)</label><input type="file" name="logo" accept="image/*">
   <div class="row"><div><label>Main colour</label><input type="color" name="primary" value="${st.brand.primary}"></div><div><label>Accent colour</label><input type="color" name="accent" value="${st.brand.accent}"></div></div>`,
   async take(f){if(!f.get('name').trim())return 'Please enter the brigade name.';
    Object.assign(st,{name:f.get('name').trim(),code:f.get('code').trim(),state:f.get('state'),idLabel:f.get('idLabel').trim()||'Member ID',tz:f.get('tz').trim()});
    st.brand={primary:f.get('primary'),accent:f.get('accent'),logo:st.brand.logo};
-   const lf=f.get('logo');if(lf&&lf.size){if(lf.size>150e3)return 'That logo is over 150 KB.';st.brand.logo=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(lf)})}}},
+   const lf=f.get('logo');if(lf&&lf.size){if(lf.size>100e3)return 'That logo is over 100 KB.';st.brand.logo=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(lf)})}}},
  {t:'Roles to notify',body:()=>`<p class="m">When something needs attention, the app notifies whoever holds these roles. Add an email or a group address for each (separate several with a semicolon). You can leave them blank for now.</p>`+ROLES.map(([id,l])=>`<label>${l}</label><input name="e_${id}" value="${esc(emailOf(id))}">`).join('')+`<label>Other roles (one per line)</label><textarea name="others" rows="3">${esc(st.roles.filter(r=>!ROLES.some(x=>x[0]===r.id)).map(r=>r.label).join('\n'))}</textarea>`,
   take(f){st.roles=[...ROLES.map(([id,label])=>({id,label,emails:split(f.get('e_'+id))})),...f.get('others').split('\n').map(s=>s.trim()).filter(Boolean).map(label=>({id:slug(label),label,emails:[]}))]}},
  {t:'Appliances',body:()=>`<p class="m">Add each vehicle and pick a starter checklist. Templates can be edited later.</p>`+st.appliances.map((a,n)=>`<div class="card">${esc(a.callsign)}: ${esc(a.name)} <span class="tag">${esc(a.template||'no template')}</span> <button type="button" class="g" data-del="${n}">Remove</button></div>`).join('')+
@@ -28,6 +28,7 @@ export function runWizard(el,ctx,done){
   async take(f){const a=f.get('ap').trim(),m=f.get('mp').trim();if(a&&!/^\d{6,}$/.test(a))return 'The admin PIN needs 6 or more digits.';if(m&&!/^\d{6,}$/.test(m))return 'The member PIN needs 6 or more digits.';if(!a&&!st.pins)return 'Please set an admin PIN.';
    const salt=st.pins?.salt||crypto.randomUUID();st.pins={salt,admin:a?await ctx.hash(a,salt):st.pins.admin,member:m?await ctx.hash(m,salt):st.pins?.member||''}}},
  {t:'Finish',body:()=>`<div class="card"><b>${esc(st.name)}</b> (${esc(st.state)})<br>${st.roles.length} roles, ${st.appliances.length} appliances, ${st.modules.length} modules switched on.</div><p class="m">Finishing saves your setup. You can change anything later from Settings.</p>`,take(){}}];
+ if(ctx.remote)steps.splice(steps.findIndex(s=>s.t==='Access'),1);
  const draw=()=>{const s=steps[i];el.innerHTML=`<p class="m">Setup, step ${i+1} of ${steps.length}</p><h2>${s.t}</h2><form id="f" class="card">${s.body()}<p class="err">${esc(err)}</p><div class="row">${i?'<button type="button" class="g" id="bk">Back</button>':''}<button>${i===steps.length-1?'Finish':'Next'}</button></div></form>`;
   const f=el.querySelector('#f');
   if(i===2){f.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.appliances.splice(+b.dataset.del,1);draw()});f.querySelector('#add').onclick=()=>{const c=f.querySelector('#ac').value.trim(),n=f.querySelector('#an').value.trim();if(c){st.appliances.push({callsign:c,name:n,template:f.querySelector('#at').value});draw()}}}

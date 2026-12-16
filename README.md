@@ -52,3 +52,6 @@ Admins build checklists in the app: appliance > pages > sections (custom headers
 - Export and Import move checklists between browsers or brigades. In demo mode data lives in the browser, so export before clearing it.
 - The same engine is intended for assets, onboarding checklists and custom registers.
 Real push and email notifications arrive with the backend step.
+
+## Google backend (step 2)
+`backend/google/Code.gs` turns a Google Sheet into the shared database. PINs are checked on the server (hashed, locked after 5 wrong tries, admin and member roles), sessions are short-lived tokens, defects email the people holding the notify roles, and a daily trigger emails a digest of open defects. Setup guide: `backend/google/SETUP-GOOGLE.md`. Without a backend the app runs in browser-only demo mode, and Settings can copy demo data across once connected.
