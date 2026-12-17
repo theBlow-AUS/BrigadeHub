@@ -4,14 +4,14 @@ import {runCheck} from '../js/runner.js';
 import {editChecklist} from '../js/builder.js';
 export default {id:'truck-checks',name:'Truck checks',icon:'🚒',desc:'Checklists, checks and defects',
  async render(el,ctx){
-  const admin=ctx.role==='admin',clear=()=>{el.oninput=el.onchange=el.onclick=null},fd=s=>new Date(s).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
+  const admin=ctx.role==='admin',clear=()=>{el.oninput=el.onchange=el.onclick=null;ctx.setBack(null)},fd=s=>new Date(s).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
   const edit=(cl,exists)=>{clear();editChecklist(el,ctx,cl,{onCancel:home,
    onSave:async c=>{const ex=await ctx.store.get('checklists',c.id);c.version=(ex?.version||0)+1;await ctx.store.put('checklists',c.id,c);home()},
    onPreview:c=>runCheck(el,ctx,c,{preview:true,onBack:()=>edit(c,exists)})})};
-  const defects=async()=>{clear();const all=(await ctx.store.list('defects')).sort((a,b)=>b.openedAt.localeCompare(a.openedAt)),op=all.filter(d=>d.status!=='resolved'),done=all.filter(d=>d.status==='resolved');
+  const defects=async()=>{clear();ctx.setBack(home);const all=(await ctx.store.list('defects')).sort((a,b)=>b.openedAt.localeCompare(a.openedAt)),op=all.filter(d=>d.status!=='resolved'),done=all.filter(d=>d.status==='resolved');
    const card=d=>{const em=roleEmails(ctx,d.notify||[]),body=`${d.callsign}: ${d.item}\n${d.reason}\nPage: ${d.p}${d.s?', '+d.s:''}\nReported by ${d.openedBy||'unknown'} on ${fd(d.openedAt)}`;
     return `<div class="card bad"><b>${esc(d.callsign)}</b>: ${esc(d.item)}${d.critical?' <span class="tag">critical</span>':''}<br>${esc(d.reason)}<br><span class="m">${esc(d.p)}${d.s?', '+esc(d.s):''}. Opened ${fd(d.openedAt)} by ${esc(d.openedBy||'unknown')}. Notify: ${(d.notify||[]).map(r=>esc(roleLabel(ctx,r))).join(', ')||'nobody set'}.</span><br><span class="tag">${esc(d.status)}</span> ${d.status==='open'?`<button class="g" data-a="ack" data-id="${d.id}">Acknowledge</button> `:''}<button class="g" data-a="res" data-id="${d.id}">Resolve</button> ${em.length?`<a class="btn" style="text-decoration:none;display:inline-block" href="mailto:${em.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent('Defect: '+d.callsign+' '+d.item)}&body=${encodeURIComponent(body)}">Email</a>`:''}</div>`};
-   el.innerHTML=`<a class="back" href="#" data-a="home">Back</a><h2>Defects</h2>`+(op.map(card).join('')||'<div class="card">No open defects.</div>')+(done.length?`<details><summary>${done.length} resolved</summary>`+done.map(d=>`<div class="card m">${esc(d.callsign)}: ${esc(d.item)} (${esc(d.resolution||'resolved')})</div>`).join('')+'</details>':'');
+   el.innerHTML=`<h2>Defects</h2>`+(op.map(card).join('')||'<div class="card">No open defects.</div>')+(done.length?`<details><summary>${done.length} resolved</summary>`+done.map(d=>`<div class="card m">${esc(d.callsign)}: ${esc(d.item)} (${esc(d.resolution||'resolved')})</div>`).join('')+'</details>':'');
    el.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a;if(a==='home')return home();
     const d=await ctx.store.get('defects',b.dataset.id);if(a==='ack')d.status='acknowledged';if(a==='res'){const r=prompt('How was it resolved, and by whom?');if(r===null)return;d.status='resolved';d.resolution=r;d.resolvedAt=new Date().toISOString()}
     d.history.push({s:d.status,at:new Date().toISOString()});await ctx.store.put('defects',d.id,d);defects()}};

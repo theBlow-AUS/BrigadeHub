@@ -55,3 +55,9 @@ Real push and email notifications arrive with the backend step.
 
 ## Google backend (step 2)
 `backend/google/Code.gs` turns a Google Sheet into the shared database. PINs are checked on the server (hashed, locked after 5 wrong tries, admin and member roles), sessions are short-lived tokens, defects email the people holding the notify roles, and a daily trigger emails a digest of open defects. Setup guide: `backend/google/SETUP-GOOGLE.md`. Without a backend the app runs in browser-only demo mode, and Settings can copy demo data across once connected.
+
+## Members and skills (step 3)
+Import the membership list and the qualifications export (drop in one or both). People are matched on the RFS Member ID; each person also gets a permanent internal key, so someone without an ID yet, or a changed ID format, never breaks history. Skills are derived from currently valid qualifications by editable rules; expiring qualifications are listed. Only ID, names, rank, positions and qualification codes and dates are stored. Changes to the Google backend: re-paste `Code.gs` and create a new deployment version (it adds a bulk-save action).
+
+## Navigation
+Every page after sign-in has a Back button and a Log out button in the bar under the header. Back steps up one level (a person to the roster, a check to the checklist list, any module to the hub) and is greyed out on the hub. Modules set where Back goes with `ctx.setBack(fn)`; with nothing set, Back returns to the hub. Log out clears the session; on the Google backend it also ends the server-side session.

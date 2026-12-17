@@ -8,6 +8,7 @@ export class LocalAdapter{
   async put(c,id,doc){localStorage.setItem(this.k(c,id),JSON.stringify(doc));return doc}
   async delete(c,id){localStorage.removeItem(this.k(c,id))}
   async list(c){const p=`${this.ns}:${c}:`;return Object.keys(localStorage).filter(k=>k.startsWith(p)).map(k=>JSON.parse(localStorage.getItem(k)))}
+  async putMany(c,docs){for(const d of docs)await this.put(c,d.id,d)}
   async append(c,e){const id=Date.now()+'-'+Math.random().toString(36).slice(2,7);return this.put(c,id,{...e,id,_at:new Date().toISOString()})}
   async wipe(){Object.keys(localStorage).filter(k=>k.startsWith(this.ns+':')).forEach(k=>localStorage.removeItem(k))}
 }
@@ -20,10 +21,12 @@ export class GoogleAdapter{
     if(j.error==='auth'){sessionStorage.clear();location.reload();throw new Error('Your session ended. Please sign in again.')}
     if(j.error)throw new Error(j.error);return j}
   ping(){return this.call({action:'ping'})}
+  logout(){return this.call({action:'logout'})}
   async login(pin){const j=await this.call({action:'login',pin});sessionStorage.setItem('bh_tok',j.token);return j.role}
   async get(c,id){return (await this.call({action:'get',c,id})).doc}
   async put(c,id,doc){await this.call({action:'put',c,id,doc});return doc}
   async delete(c,id){await this.call({action:'delete',c,id})}
+  async putMany(c,docs){for(let i=0;i<docs.length;i+=40)await this.call({action:'putmany',c,docs:docs.slice(i,i+40)})}
   async list(c,o={}){return (await this.call({action:'list',c,slim:!!o.slim})).docs}
   async append(c,e){const id=Date.now()+'-'+Math.random().toString(36).slice(2,7);return this.put(c,id,{...e,id,_at:new Date().toISOString()})}
   async wipe(){throw new Error('Not available on a shared backend')}

@@ -27,3 +27,4 @@ a.back{display:inline-block;margin-bottom:8px;color:var(--mut)}
 .run details{margin-top:3px}.run summary{cursor:pointer;font-size:13px}
 .card .row{align-items:center}.card .card{background:var(--bg)}
 .bad{border-left:4px solid var(--red)}
+#bar{display:flex;justify-content:space-between;gap:8px;max-width:900px;margin:0 auto;padding:10px 16px 0}#bar:empty{display:none}#bar button{padding:7px 14px}button:disabled{opacity:.4;cursor:default}

@@ -55,14 +55,16 @@ function pub_() {
 function handle_(q) {
   if (q.action === 'ping') return pub_();
   if (q.action === 'login') return login_(q.pin);
+  if (q.action === 'logout') { CacheService.getScriptCache().remove('tok:' + q.token); return { ok: true }; }
   var role = CacheService.getScriptCache().get('tok:' + q.token);
   if (!role) return { error: 'auth' };
   var c = String(q.c || ''), id = String(q.id || '');
-  if (!/^[a-z_]{1,30}$/.test(c) || (q.action !== 'list' && !/^[\w.\-]{1,60}$/.test(id))) return { error: 'Bad request' };
+  if (!/^[a-z_]{1,30}$/.test(c) || (q.action !== 'list' && q.action !== 'putmany' && !/^[\w.\-]{1,60}$/.test(id))) return { error: 'Bad request' };
   switch (q.action) {
     case 'get': return { doc: get_(c, id) };
     case 'list': return { docs: list_(c, q.slim) };
     case 'put': need_(role, PERMS[c] || 'admin'); return put_(c, id, q.doc);
+    case 'putmany': need_(role, PERMS[c] || 'admin'); return putMany_(c, q.docs);
     case 'delete': need_(role, 'admin'); del_(c, id); return { ok: true };
   }
   return { error: 'Unknown action' };
@@ -116,11 +118,33 @@ function put_(c, id, doc) {
     var s = sh_(), v = all_(), i = v.findIndex(function (x) { return x[0] === c && x[1] === id; });
     var row = [c, id, new Date().toISOString()].concat(parts);
     isNew = i < 0;
-    if (isNew) s.appendRow(row); else s.getRange(i + 2, 1, 1, 3 + CH).setValues([row]);
+    if (isNew) { var nr = s.getLastRow() + 1; if (nr > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 50); s.getRange(nr, 1, 1, 3 + CH).setNumberFormat('@').setValues([row]); } else s.getRange(i + 2, 1, 1, 3 + CH).setValues([row]);
   } finally { lock.releaseLock(); }
   if (c === 'config' && id === 'brigade') props_().setProperty('pub', JSON.stringify({ name: doc.name, primary: doc.brand && doc.brand.primary, accent: doc.brand && doc.brand.accent }));
   if (c === 'defects' && isNew && doc.status === 'open') { try { notify_(doc); } catch (e) {} }
   return { ok: true };
+}
+function putMany_(c, docs) {
+  if (!Array.isArray(docs) || docs.length > 60) throw new Error('Too many records in one request.');
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var s = sh_(), v = all_(), idx = {}, add = [];
+    v.forEach(function (r, i) { if (r[0] === c) idx[r[1]] = i; });
+    docs.forEach(function (d) {
+      if (!d || !/^[\w.\-]{1,60}$/.test(String(d.id))) throw new Error('Bad record id.');
+      var js = JSON.stringify(d); if (js.length > CH * CHUNK) throw new Error('A record is too large to save.');
+      var parts = []; for (var k = 0; k < CH; k++) parts.push(js.slice(k * CHUNK, (k + 1) * CHUNK));
+      var row = [c, String(d.id), new Date().toISOString()].concat(parts);
+      if (idx[d.id] >= 0) v[idx[d.id]] = row; else if (idx[d.id] === undefined) { idx[d.id] = -1; add.push(row); }
+    });
+    if (v.length) s.getRange(2, 1, v.length, 3 + CH).setValues(v);
+    if (add.length) {
+      var start = v.length + 2, need = start + add.length - 1;
+      if (need > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), need - s.getMaxRows() + 50);
+      s.getRange(start, 1, add.length, 3 + CH).setNumberFormat('@').setValues(add);
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, n: docs.length };
 }
 function del_(c, id) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);

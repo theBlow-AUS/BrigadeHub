@@ -4,6 +4,7 @@ import {uid,roleLabel} from './checklists.js';
 // so later edits never change past checks. Anything not OK becomes a defect for the roles set on the checklist.
 export function runCheck(el,ctx,cl,opt={}){
  el.oninput=el.onchange=null;
+ ctx.setBack(opt.preview?opt.onBack:()=>{if(confirm('Leave this check? Nothing has been saved yet.'))opt.onBack()});
  const tag=i=>[i.type==='level'&&i.threshold?'level: '+esc(i.threshold):'',i.type==='test'?'test':'',i.type==='reading'&&i.target?'target '+i.target+esc(i.unit||''):'',i.critical?'critical':'',i.optional?'optional':'',i.roleOnly?esc(i.roleOnly)+' only':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
  const inp=i=>{const k=i.id;
   if(i.type==='qty')return `<input type="number" min="0" inputmode="numeric" data-i="${k}" placeholder="in place" style="width:100px"> <span class="m">of ${i.qty??'?'}</span>`;
@@ -12,7 +13,7 @@ export function runCheck(el,ctx,cl,opt={}){
   if(i.type==='text')return `<input data-i="${k}">`;
   return `<label style="display:inline"><input type="checkbox" data-i="${k}"> OK</label>`};
  const roles=['checker',...(cl.signoffs||[]).filter(x=>x!=='checker')];
- el.innerHTML=`<div class="run"><a class="back" href="#" data-a="back">${opt.preview?'Back to editor':'Back'}</a><h2>${esc(cl.applianceCallsign)}: ${esc(cl.name)}</h2>${opt.preview?'<p class="tag">Preview only. Nothing is saved.</p>':''}
+ el.innerHTML=`<div class="run"><h2>${esc(cl.applianceCallsign)}: ${esc(cl.name)}</h2>${opt.preview?'<p class="tag">Preview only. Nothing is saved.</p>':''}
  <form id="rf">`+(cl.gate||[]).map(q=>`<div class="card"><b>${esc(q.q)}</b><div><label style="display:inline;font-weight:400"><input type="radio" name="g_${q.id}" value="no"> No</label> &nbsp; <label style="display:inline;font-weight:400"><input type="radio" name="g_${q.id}" value="yes"> Yes</label></div><input data-gc="${q.id}" placeholder="If yes, say what and where"></div>`).join('')+
  cl.pages.map(p=>`<h2>${esc(p.title)}</h2>`+p.sections.map(s=>`<div class="card sec"><h3>${esc(s.title)}</h3>${s.note?`<p class="m">${esc(s.note)}</p>`:''}<ul>`+s.items.filter(i=>i.label).map(i=>`<li><span>${esc(i.label)}</span> ${tag(i)}<div>${inp(i)}</div><details><summary class="m">note</summary><input data-n="${i.id}"></details></li>`).join('')+'</ul></div>').join('')).join('')+
  `<div class="card"><label>Notes on this check</label><textarea id="on" rows="2"></textarea>`+roles.map(r=>`<label>${r==='checker'?'Checked by':esc(roleLabel(ctx,r))+' (name)'}</label><input data-so="${r}"${r==='checker'?' required':''}>`).join('')+`<p class="err" id="re"></p></div><button>${opt.preview?'Close preview':'Submit check'}</button></form></div>`;

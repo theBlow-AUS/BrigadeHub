@@ -2,6 +2,7 @@ import {esc} from './util.js';
 import {uid,TYPES,parseLine} from './checklists.js';
 // Checklist editor: pages > sections (custom headers) > items. opt: {onSave(cl), onCancel(), onPreview(cl)}
 export function editChecklist(el,ctx,cl,opt){
+ ctx.setBack(()=>{if(confirm('Discard your changes?'))opt.onCancel()});
  const ed=structuredClone(cl);ed.escalation=ed.escalation||{onDefect:[]};ed.signoffs=ed.signoffs||[];ed.gate=ed.gate||[];const open={};
  const setp=(path,v)=>{const k=path.split('.'),l=k.pop();k.reduce((o,x)=>o[x],ed)[l]=v};
  const mv=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
@@ -11,7 +12,7 @@ export function editChecklist(el,ctx,cl,opt){
   (t==='qty'?`<input type="number" min="0" ${f('qty')} value="${i.qty??''}" placeholder="Expected qty">`:'')+(t==='level'?`<input ${f('threshold')} value="${esc(i.threshold)}" placeholder="Required level, e.g. full">`:'')+(t==='reading'?`<input ${f('unit')} value="${esc(i.unit)}" placeholder="Unit"><input type="number" step="any" ${f('target')} value="${i.target??''}" placeholder="Target">`:'')+
   `<label style="font-weight:400;flex:0 0 auto"><input type="checkbox" ${f('critical')}${i.critical?' checked':''}> Critical</label><label style="font-weight:400;flex:0 0 auto"><input type="checkbox" ${f('optional')}${i.optional?' checked':''}> Optional</label><span style="flex:0 0 auto">${btn('iup',p,s,n,'↑')} ${btn('idn',p,s,n,'↓')} ${btn('idel',p,s,n,'✕')}</span></div></div>`};
  const draw=()=>{const C=ctx.cfg,roles=C.roles||[];
-  el.innerHTML=`<a class="back" href="#" data-a="cancel">Cancel</a><h2>${cl.version?'Edit':'New'} checklist</h2>
+  el.innerHTML=`<h2>${cl.version?'Edit':'New'} checklist</h2>
   <div class="card"><label>Checklist name</label><input data-f="name" value="${esc(ed.name)}">
   <div class="row"><div><label>Appliance</label><select data-f="applianceCallsign">${(C.appliances||[]).map(a=>`<option value="${esc(a.callsign)}"${a.callsign===ed.applianceCallsign?' selected':''}>${esc(a.callsign)}</option>`).join('')}</select></div>
   <div><label>How often</label><select data-f="frequency">${['each check','daily','weekly','monthly','after use'].map(f=>`<option${f===ed.frequency?' selected':''}>${f}</option>`).join('')}</select></div></div>
