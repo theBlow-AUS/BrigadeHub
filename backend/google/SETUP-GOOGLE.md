@@ -17,3 +17,8 @@ You need a Google account for the brigade (a shared one, or a Workspace account,
 - Gmail limits apply to emails sent by the script (roughly 100 recipients a day on a free account).
 - Sessions last 6 hours, then the PIN is asked again.
 - Don't put the web app address in public places such as social media.
+
+## Troubleshooting
+- "Setup is not finished": the admin PIN is not saved in the script the web app runs. In Apps Script open Project Settings (gear icon) and look under Script Properties for `pin_admin`. If it is missing, use the sheet menu **Brigade Hub > Set admin PIN**, or run `setAdminPinFromEditor` from the editor (see the comment above that function).
+- The **Data** tab only appears after the first successful sign-in and save, so an empty sheet at this stage is normal.
+- "Too many wrong attempts": use **Brigade Hub > Unlock logins**.

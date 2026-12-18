@@ -61,3 +61,6 @@ Import the membership list and the qualifications export (drop in one or both). 
 
 ## Navigation
 Every page after sign-in has a Back button and a Log out button in the bar under the header. Back steps up one level (a person to the roster, a check to the checklist list, any module to the hub) and is greyed out on the hub. Modules set where Back goes with `ctx.setBack(fn)`; with nothing set, Back returns to the hub. Log out clears the session; on the Google backend it also ends the server-side session.
+
+## Attendance (step 4)
+Events (training, duty, meetings, incidents) with check-in and check-out from a phone, plus imports. ACTIV responses become availability ("said yes") and its event messages become events; BIRS personnel activity becomes incident attendance with response mode and Code 1, Code 3 and crew leader flags. People are matched by BIRS ID where possible and by name otherwise; anything unmatched is reviewed once and remembered. BIRS and ACTIV incident numbers use different formats, so their incidents stay as separate events and are combined per person in Reports. Backend change: `Code.gs` now lets the member role write events and attendance (re-paste it and create a new deployment version).

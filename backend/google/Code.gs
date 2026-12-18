@@ -4,7 +4,7 @@
  * Data lives in a "Data" tab. PINs are checked here, on the server, and only hashes are stored.
  */
 var CH = 6, CHUNK = 45000, TTL = 21600, MAXFAIL = 5, LOCKSEC = 900;
-var PERMS = { config: 'admin', checklists: 'admin', checks: 'member', defects: 'member' }; // minimum role to write
+var PERMS = { config: 'admin', checklists: 'admin', checks: 'member', defects: 'member', events: 'member', attendance: 'member' }; // minimum role to write
 var RANK = { member: 1, admin: 2 };
 
 function onOpen() {
@@ -168,4 +168,19 @@ function dailyDigest() {
   var to = emailsFor_(cfg, ids); if (!to.length) return;
   MailApp.sendEmail({ to: to.join(','), subject: '[' + cfg.name + '] ' + open.length + ' open defect(s)',
     body: open.map(function (d) { return '- ' + d.callsign + ': ' + d.item + ' (' + d.status + ', opened ' + String(d.openedAt).slice(0, 10) + ')'; }).join('\n') + '\n\nOpen the Brigade Hub to update them.' });
+}
+
+// Fallback if the sheet menu will not appear: type a PIN below, choose this function in the editor, press Run, then delete the PIN text again.
+function setAdminPinFromEditor() {
+  var pin = 'TYPE-YOUR-PIN-HERE';
+  if (pin === 'TYPE-YOUR-PIN-HERE' || pin.length < 6) throw new Error('Type your PIN into the code first (6 or more characters).');
+  props_().setProperty('pin_admin', hashPin_(pin));
+  Logger.log('Admin PIN saved.');
+}
+// Run this to see what is saved and where the web app lives.
+function checkSetup() {
+  var k = props_().getKeys();
+  Logger.log('Saved settings: ' + (k.join(', ') || 'none'));
+  Logger.log('Admin PIN set: ' + (k.indexOf('pin_admin') >= 0));
+  Logger.log('Web app address: ' + (ScriptApp.getService().getUrl() || 'not deployed'));
 }
